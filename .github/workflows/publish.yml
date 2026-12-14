@@ -1,0 +1,58 @@
+name: 发布安装包
+on:
+  push:
+    branches: ['distribution/**']
+permissions:
+  contents: read
+concurrency:
+  group: public-apk-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository_id == '1495168969' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 校验分发内容
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),crypto=require('crypto');
+          const files=cp.execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').sort();
+          const expected=['.github/workflows/publish.yml','release-meta.json','release-notes.md','zilu-daily.apk'].sort();
+          if(JSON.stringify(files)!==JSON.stringify(expected))throw Error('Unexpected distribution files');
+          for(const f of files)if(!fs.lstatSync(f).isFile())throw Error('Regular files required');
+          const m=JSON.parse(fs.readFileSync('release-meta.json'));
+          if(!/^v\d+-\d+\.\d+\.\d+$/.test(m.tag)||m.tag!==`v${m.code}-${m.name}`||!Number.isSafeInteger(m.code))throw Error('Invalid version');
+          if(!process.env.GITHUB_REF.startsWith(`refs/heads/distribution/${m.tag}-`))throw Error('Branch mismatch');
+          const hash=crypto.createHash('sha256').update(fs.readFileSync('zilu-daily.apk')).digest('hex');
+          if(hash!==m.sha256)throw Error('Digest mismatch');
+          const notes=fs.readFileSync('release-notes.md','utf8');
+          if(!/[\u4e00-\u9fff]/.test(notes)||/[A-Za-z]|https?:|[<>`]/.test(notes))throw Error('Chinese user notes required');
+          fs.appendFileSync(process.env.GITHUB_ENV,`RELEASE_TAG=${m.tag}\nRELEASE_CODE=${m.code}\nRELEASE_NAME=${m.name}\nAPK_SHA256=${hash}\n`);
+          NODE
+      - name: 校验原始签名及应用身份
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0' >/dev/null
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs zilu-daily.apk > certificate.txt
+          grep -q 'certificate SHA-256 digest: ad7e6d386875ff829c2ba78295ea3e3bc206a20a3bee8acd7d0fb75e6bb9704f' certificate.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging zilu-daily.apk > manifest.txt
+          grep -q "package: name='com.liang.zilurichang' versionCode='$RELEASE_CODE' versionName='$RELEASE_NAME'" manifest.txt
+      - name: 发布或核验现有版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" --json tagName >/dev/null 2>&1; then
+            mkdir existing
+            gh release download "$RELEASE_TAG" --pattern zilu-daily.apk --dir existing
+            echo "$APK_SHA256  existing/zilu-daily.apk" | sha256sum -c -
+            gh release edit "$RELEASE_TAG" --title "自律日常 $RELEASE_NAME（第${RELEASE_CODE}版）" --notes-file release-notes.md --latest
+          else
+            gh release create "$RELEASE_TAG" zilu-daily.apk --target "$GITHUB_SHA" --title "自律日常 $RELEASE_NAME（第${RELEASE_CODE}版）" --notes-file release-notes.md --latest
+          fi
