@@ -1,0 +1,13 @@
+{
+  "title": "自律日常 · 每周中文短音频",
+  "episodes": [
+    {
+      "id": "ep-001",
+      "title": "醒来第一步：把一天拿回来",
+      "date": "2026-12-17",
+      "durationSec": 307,
+      "description": "轮班作息下，顺序固定、时间可变：拉窗帘、看外面、喝水、洗脸，再看手机。",
+      "audioUrl": "https://raw.githubusercontent.com/602801218-arch/zilu-daily-releases/main/podcast/ep-001-wake-up.mp3"
+    }
+  ]
+}
