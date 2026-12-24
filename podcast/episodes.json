@@ -2,6 +2,14 @@
   "title": "自律日常 · 每周中文短音频",
   "episodes": [
     {
+      "id": "ep-002",
+      "title": "原子习惯：每天投一票",
+      "date": "2026-12-24",
+      "durationSec": 278,
+      "description": "James Clear《原子习惯》：每天进步百分之一，先改身份再改行为，用习惯叠加和两分钟规则贴合轮班作息。",
+      "audioUrl": "https://raw.githubusercontent.com/602801218-arch/zilu-daily-releases/main/podcast/ep-002-atomic-habits.mp3"
+    },
+    {
       "id": "ep-001",
       "title": "醒来第一步：把一天拿回来",
       "date": "2026-12-17",
