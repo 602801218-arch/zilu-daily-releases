@@ -2,14 +2,10 @@
 
 本仓库仅用于分发 **自律日常** Android 原签名正式版 APK 与中文更新日志，不包含应用源代码。
 
-## 匿名下载入口
+## 下载与更新日志
 
-- 最新正式版固定直链（无需登录 GitHub）：
-  https://github.com/602801218-arch/zilu-daily-releases/releases/latest/download/zilu-daily.apk
-- 全部历史版本与中文更新日志：
-  https://github.com/602801218-arch/zilu-daily-releases/releases
-- 指定版本下载格式：
-  `https://github.com/602801218-arch/zilu-daily-releases/releases/download/<tag>/zilu-daily.apk`
+- [最新 Android 版本](https://github.com/602801218-arch/zilu-daily-releases/releases/latest) · 打开发布页，在版本说明或 Assets 中选择 `.apk` 文件。安装前请阅读该版本的升级提示。
+- [全部版本与中文更新日志](https://github.com/602801218-arch/zilu-daily-releases/releases)
 
 ## 安装包校验信息
 
